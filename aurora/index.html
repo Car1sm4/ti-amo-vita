@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Per Te 🧡</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:black;height:100vh;overflow:hidden;font-family:sans-serif;}
+
+.slide{
+position:absolute;width:100%;height:100%;
+display:flex;flex-direction:column;
+justify-content:center;align-items:center;
+}
+
+/* ===== SLIDE 1 ===== */
+#s1{text-align:center;color:#ff7b00;}
+
+#text1{
+font-size:6vw;
+text-shadow:0 0 3px #b400ff,0 0 12px #b400ff,0 0 20px #ff7b00;
+margin-bottom:10px;
+}
+
+#clickText{
+font-size:3.5vw;
+color:white;
+text-shadow:0 0 10px white,0 0 20px white;
+margin-bottom:20px;
+}
+
+/* cuore start */
+.heart{
+width:45px;height:45px;
+background:#ff7b00;
+transform:rotate(-45deg);
+cursor:pointer;
+box-shadow:0 0 12px #b400ff;
+position:relative;
+}
+
+.heart::before,.heart::after{
+content:"";
+position:absolute;
+width:45px;height:45px;
+background:#ff7b00;
+border-radius:50%;
+}
+.heart::before{top:-22px;left:0;}
+.heart::after{left:22px;top:0;}
+
+/* ===== SLIDE 2 ===== */
+#s2{display:none;}
+
+#txt2{
+position:absolute;
+top:50%;left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+color:white;
+z-index:5;
+}
+
+#txt2 h1{
+font-size:7vw;
+text-shadow:0 0 20px #ff7b00;
+}
+
+#txt2 p{
+font-size:4vw;
+text-shadow:0 0 10px white;
+opacity:.9;
+}
+
+/* ===== FOTO ===== */
+.frame{
+position:absolute;
+width:130px;height:130px;
+border-radius:14px;
+overflow:hidden;
+background:black;
+box-shadow:0 0 12px rgba(255,123,0,.4);
+}
+
+.f1{top:18%;left:10%;}
+.f2{top:18%;left:55%;}
+.f3{top:62%;left:10%;}
+.f4{top:62%;left:55%;}
+
+.frame img{
+position:absolute;
+width:100%;height:100%;
+object-fit:cover;
+opacity:0;
+transition:opacity 1.2s ease;
+}
+.frame img.show{opacity:1;}
+
+/* ===== STELLE (GIÀ PRESENTI) ===== */
+.star{
+position:fixed;
+width:2px;height:2px;
+background:white;
+border-radius:50%;
+opacity:.8;
+pointer-events:none;
+z-index:1;
+animation:fall linear forwards;
+}
+
+@keyframes fall{
+from{transform:translateY(-10px);}
+to{transform:translateY(110vh);}
+}
+
+/* ===== PARTICLE SYSTEM (LEGGERO) ===== */
+.particle{
+position:fixed;
+left:0;top:0;
+font-size:14px;
+pointer-events:none;
+will-change:transform;
+z-index:3;
+}
+
+/* CUORE */
+.p-heart{color:#ff7b00;filter:drop-shadow(0 0 6px #b400ff);}
+
+/* ROSE */
+.p-rose{color:#fff;filter:drop-shadow(0 0 8px white);}
+
+/* FIORI */
+.p-flower{color:#ff7b7b;filter:drop-shadow(0 0 6px #ff7b7b);}
+</style>
+</head>
+
+<body>
+
+<audio id="music" src="die-for-you.mp3"></audio>
+
+<div class="slide" id="s1">
+<div id="text1">𝓽𝓲 𝓪𝓶𝓸 𝓭𝓪 𝓶𝓸𝓻𝓲𝓻𝓮 🧡</div>
+<div id="clickText">𝒸𝓁𝒾𝒸𝒸𝒶 𝓈𝓊𝓁 𝒸𝓊𝑜𝓇𝑒 🧡</div>
+<div class="heart" onclick="start()"></div>
+</div>
+
+<div class="slide" id="s2">
+<div id="txt2">
+<h1>𝓽𝓲 𝓪𝓶𝓸 🧡🧡</h1>
+<p>𝒷𝓊𝑜𝓃 𝒶𝓈𝒸𝑜𝓁𝓉𝑜 🎧</p>
+</div>
+
+<div class="frame f1"></div>
+<div class="frame f2"></div>
+<div class="frame f3"></div>
+<div class="frame f4"></div>
+</div>
+
+<script>
+
+/* ===== STELLE GIÀ PRESENTI ===== */
+for(let i=0;i<200;i++) spawnStar();
+
+function spawnStar(){
+const s=document.createElement("div");
+s.className="star";
+s.style.left=Math.random()*100+"vw";
+s.style.top=Math.random()*100+"vh"; // già nello schermo
+s.style.animationDuration=(6+Math.random()*6)+"s";
+document.body.appendChild(s);
+}
+
+/* ===== IMMAGINI ===== */
+const images=[];
+for(let i=1;i<=19;i++) images.push(`foto${i}.jpeg`);
+
+const frames=document.querySelectorAll(".frame");
+
+/* ===== START ===== */
+function start(){
+document.getElementById("music").play();
+document.getElementById("s1").style.display="none";
+document.getElementById("s2").style.display="flex";
+
+init();
+setInterval(update,3500);
+
+startParticles();
+}
+
+/* ===== FOTO ===== */
+function init(){
+let set=get4();
+frames.forEach((f,i)=>{
+let img=document.createElement("img");
+img.src=set[i];
+img.classList.add("show");
+f.appendChild(img);
+f._img=img;
+});
+}
+
+function get4(){
+let pool=[...images],res=[];
+for(let i=0;i<4;i++){
+let r=Math.floor(Math.random()*pool.length);
+res.push(pool[r]);
+pool.splice(r,1);
+}
+return res;
+}
+
+function update(){
+let set=get4();
+frames.forEach((f,i)=>{
+let old=f._img;
+let img=document.createElement("img");
+img.src=set[i];
+f.appendChild(img);
+img.classList.add("show");
+old.classList.remove("show");
+setTimeout(()=>old.remove(),1200);
+f._img=img;
+});
+}
+
+/* ===== PARTICLE POOL (NO LAG) ===== */
+const particles=[];
+
+function startParticles(){
+setInterval(()=>spawn("🧡","p-heart"),140);
+setInterval(()=>spawn("🌹","p-rose"),500);
+setInterval(()=>spawn("🌸","p-flower"),700);
+
+requestAnimationFrame(loop);
+}
+
+function spawn(emoji,type){
+particles.push({
+e:emoji,
+t:type,
+x:Math.random()*window.innerWidth,
+y:-20,
+vy:1+Math.random()*1.5,
+spin:(Math.random()-0.5)*1.2,
+r:Math.random()*360
+});
+}
+
+/* ===== LOOP FLUIDO ===== */
+function loop(){
+
+const h=window.innerHeight;
+
+for(let p of particles){
+
+p.y+=p.vy;
+p.r+=p.spin;
+
+if(p.y>h){
+p.y=-20;
+p.x=Math.random()*window.innerWidth;
+}
+
+}
+
+render();
+requestAnimationFrame(loop);
+}
+
+/* ===== RENDER ===== */
+function render(){
+
+document.querySelectorAll(".particle").forEach(e=>e.remove());
+
+for(let p of particles){
+
+const el=document.createElement("div");
+el.className="particle "+p.t;
+el.innerHTML=p.e;
+
+el.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.r}deg)`;
+
+document.body.appendChild(el);
+}
+
+}
+
+</script>
+</body>
+</html>
